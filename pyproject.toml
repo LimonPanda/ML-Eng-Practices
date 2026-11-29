@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Reproducible baseline for the UCI Bank Marketing dataset"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "dvc>=3,<4",
     "pandas>=2.2,<4",
     "scikit-learn>=1.6,<2",
 ]

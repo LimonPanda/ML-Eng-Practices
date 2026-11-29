@@ -1,0 +1,38 @@
+schema: '2.0'
+stages:
+  get_data:
+    cmd: uv run --locked python -m src.get_data
+    deps:
+    - path: src/get_data.py
+      hash: md5
+      md5: 8699ee70b6d52d5ab2fcd5813a557b35
+      size: 1681
+    outs:
+    - path: data/raw/bank-full.csv
+      hash: md5
+      md5: e6b0ca77f3f200ec5428e04dd104da53
+      size: 4610348
+  prepare:
+    cmd: uv run --locked python -m src.prepare
+    deps:
+    - path: data/raw/bank-full.csv
+      hash: md5
+      md5: e6b0ca77f3f200ec5428e04dd104da53
+      size: 4610348
+    - path: src/get_data.py
+      hash: md5
+      md5: 8699ee70b6d52d5ab2fcd5813a557b35
+      size: 1681
+    - path: src/prepare.py
+      hash: md5
+      md5: 1d4a9a1aaeb8de3ffc51a990e523e232
+      size: 608
+    - path: uv.lock
+      hash: md5
+      md5: f0a7d3164bde7e97ace6156583428c37
+      size: 182586
+    outs:
+    - path: data/processed/bank.csv
+      hash: md5
+      md5: 5583a1fd6e43940aaddb1208fd24219e
+      size: 3484744
