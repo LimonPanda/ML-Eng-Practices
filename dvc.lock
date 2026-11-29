@@ -25,8 +25,8 @@ stages:
       size: 1681
     - path: src/prepare.py
       hash: md5
-      md5: 1d4a9a1aaeb8de3ffc51a990e523e232
-      size: 608
+      md5: 73fc5acde92d0efec0a349547ce54f15
+      size: 756
     - path: uv.lock
       hash: md5
       md5: f0a7d3164bde7e97ace6156583428c37
@@ -34,5 +34,5 @@ stages:
     outs:
     - path: data/processed/bank.csv
       hash: md5
-      md5: 5583a1fd6e43940aaddb1208fd24219e
-      size: 3484744
+      md5: 369f75e4bef60d5e68b032eb5fb47a97
+      size: 3575187
