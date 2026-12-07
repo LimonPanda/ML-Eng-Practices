@@ -29,8 +29,8 @@ stages:
       size: 756
     - path: uv.lock
       hash: md5
-      md5: f0a7d3164bde7e97ace6156583428c37
-      size: 182586
+      md5: ff47725b87a896f5dd94ee75df0c4c52
+      size: 251395
     outs:
     - path: data/processed/bank.csv
       hash: md5

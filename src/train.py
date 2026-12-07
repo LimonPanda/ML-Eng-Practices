@@ -4,11 +4,12 @@ import json
 import pickle
 
 import pandas as pd
-from sklearn.compose import ColumnTransformer, make_column_selector
+from sklearn.base import BaseEstimator
+from sklearn.compose import ColumnTransformer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score, f1_score, roc_auc_score
 from sklearn.model_selection import train_test_split
-from sklearn.pipeline import make_pipeline
+from sklearn.pipeline import Pipeline, make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 from src.get_data import DATA_PATH, ROOT
@@ -16,6 +17,18 @@ from src.get_data import DATA_PATH, ROOT
 ARTIFACTS = ROOT / "artifacts"
 RANDOM_STATE = 42
 TEST_SIZE = 0.2
+
+
+def build_pipeline(classifier: BaseEstimator, features: pd.DataFrame) -> Pipeline:
+    numeric_columns = features.select_dtypes(include="number").columns.to_list()
+    categorical_columns = features.select_dtypes(exclude="number").columns.to_list()
+    preprocessing = ColumnTransformer(
+        [
+            ("numeric", StandardScaler(), numeric_columns),
+            ("categorical", OneHotEncoder(handle_unknown="ignore"), categorical_columns),
+        ]
+    )
+    return make_pipeline(preprocessing, classifier)
 
 
 def main() -> None:
@@ -29,17 +42,7 @@ def main() -> None:
     x_train, x_test, y_train, y_test = train_test_split(
         features, target, test_size=TEST_SIZE, random_state=RANDOM_STATE, stratify=target
     )
-    preprocessing = ColumnTransformer(
-        [
-            ("numeric", StandardScaler(), make_column_selector(dtype_include="number")),
-            (
-                "categorical",
-                OneHotEncoder(handle_unknown="ignore"),
-                make_column_selector(dtype_exclude="number"),
-            ),
-        ]
-    )
-    model = make_pipeline(preprocessing, LogisticRegression(max_iter=1000))
+    model = build_pipeline(LogisticRegression(max_iter=1000), x_train)
     model.fit(x_train, y_train)
     probabilities = model.predict_proba(x_test)[:, 1]
     metrics = {
