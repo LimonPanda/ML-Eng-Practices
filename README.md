@@ -83,3 +83,31 @@ uv run --locked dvc remote modify --local local url /path/to/bank-marketing-dvc
 и на каждом теге выполните `dvc repro`, затем `dvc push` через `uv run --locked`.
 
 [Описание данных](data/README.md) · [Отчёт по ДЗ 2](reports/hw-2.md)
+
+## Эксперименты в MLflow
+
+Команды установки, подготовки данных и запуска ДЗ 3 выполняются из корня Git-клона.
+
+```sh
+uv sync --locked
+uv run --locked dvc repro
+uv run --locked python -m src.experiments
+```
+
+Скрипт проверяет контрольную сумму `data/processed/bank.csv` для `data-v2`.
+В эксперименте `Bank Marketing HW3` появляются три запуска на одном разбиении.
+У каждого сохраняются параметры, метрики, модель и теги `data_version` и
+`git_commit`. Повторный запуск создаёт новую группу из трёх runs с новым `batch_id`.
+SQLite и артефакты остаются в локальной папке `artifacts/mlflow/`.
+
+Для просмотра результатов запустите локальный интерфейс MLflow из той же папки.
+
+```sh
+uv run --locked mlflow ui --host 127.0.0.1 --port 5000 --workers 1 \
+  --backend-store-uri sqlite:///artifacts/mlflow/tracking.db --no-serve-artifacts
+```
+
+В режиме **Model training** откройте `Bank Marketing HW3`. Для сравнения
+выберите три runs с одинаковым `batch_id` и нажмите **Compare**. [Локальный интерфейс MLflow](http://127.0.0.1:5000)
+
+[Результаты и скриншоты ДЗ 3](reports/hw-3.md)
