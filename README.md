@@ -49,7 +49,7 @@ uv run ruff format --check
 
 ```sh
 uv sync --locked
-uv run --locked dvc repro
+uv run --locked dvc repro prepare
 uv run --locked dvc status
 ```
 
@@ -90,7 +90,7 @@ uv run --locked dvc remote modify --local local url /path/to/bank-marketing-dvc
 
 ```sh
 uv sync --locked
-uv run --locked dvc repro
+uv run --locked dvc repro prepare
 uv run --locked python -m src.experiments
 ```
 
@@ -111,3 +111,30 @@ uv run --locked mlflow ui --host 127.0.0.1 --port 5000 --workers 1 \
 выберите три runs с одинаковым `batch_id` и нажмите **Compare**. [Локальный интерфейс MLflow](http://127.0.0.1:5000)
 
 [Результаты и скриншоты ДЗ 3](reports/hw-3.md)
+
+## Автоматизация обучения с DVC
+
+Из корня свежего клона запустите весь пайплайн ДЗ 4. Первый запуск скачает
+источник с UCI. Выполните те же команды на другой машине с Git, uv и доступом
+к UCI и зависимостям проекта.
+
+```sh
+uv sync --locked
+uv run --locked dvc dag
+uv run --locked dvc repro
+uv run --locked dvc metrics show
+```
+
+Этап `split` делит подготовленную таблицу на стратифицированные выборки.
+`train` читает `data/split/train.csv` и сохраняет модель с преобразованиями
+признаков в `artifacts/hw-4/model.pkl`. Этап `evaluate` читает эту модель и
+`data/split/test.csv` и записывает пять метрик в `artifacts/hw-4/metrics.json`.
+
+Параметры каждого этапа заданы в соответствующем разделе `params.yaml`.
+Повторите `uv run --locked dvc repro` без изменений, затем измените
+`train.max_depth` с 12 на 8 и выполните команду ещё раз. DVC пересчитает
+обучение и оценку. При отдельном изменении `evaluate.threshold` пересчитывается
+только оценка. Чтобы воспроизвести результат ДЗ 3, верните глубину 12 и порог 0.5
+и повторите запуск.
+
+[Отчёт по ДЗ 4](reports/hw-4.md)

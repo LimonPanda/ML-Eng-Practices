@@ -29,10 +29,123 @@ stages:
       size: 756
     - path: uv.lock
       hash: md5
-      md5: ff47725b87a896f5dd94ee75df0c4c52
-      size: 251395
+      md5: c753a365693dcf6a779ae8ddae158eed
+      size: 251467
     outs:
     - path: data/processed/bank.csv
       hash: md5
       md5: 369f75e4bef60d5e68b032eb5fb47a97
       size: 3575187
+  split:
+    cmd: uv run --locked python -m src.split
+    deps:
+    - path: data/processed/bank.csv
+      hash: md5
+      md5: 369f75e4bef60d5e68b032eb5fb47a97
+      size: 3575187
+    - path: src/get_data.py
+      hash: md5
+      md5: 8699ee70b6d52d5ab2fcd5813a557b35
+      size: 1681
+    - path: src/pipeline_config.py
+      hash: md5
+      md5: 2659d0dff2b508d72c19b3f5a9ec47cf
+      size: 424
+    - path: src/prepare.py
+      hash: md5
+      md5: 73fc5acde92d0efec0a349547ce54f15
+      size: 756
+    - path: src/split.py
+      hash: md5
+      md5: 3efad35c19ae1af50d95a0b6e3f9f2a3
+      size: 707
+    - path: uv.lock
+      hash: md5
+      md5: c753a365693dcf6a779ae8ddae158eed
+      size: 251467
+    params:
+      params.yaml:
+        split:
+          test_size: 0.2
+          random_state: 42
+    outs:
+    - path: data/split/test.csv
+      hash: md5
+      md5: 96f24a8d5953708a9a008057df252f91
+      size: 715280
+    - path: data/split/train.csv
+      hash: md5
+      md5: 4be291c47089066ee269c08a6fa2f309
+      size: 2860036
+  train:
+    cmd: uv run --locked python -m src.train_forest
+    deps:
+    - path: data/split/train.csv
+      hash: md5
+      md5: 4be291c47089066ee269c08a6fa2f309
+      size: 2860036
+    - path: src/get_data.py
+      hash: md5
+      md5: 8699ee70b6d52d5ab2fcd5813a557b35
+      size: 1681
+    - path: src/pipeline_config.py
+      hash: md5
+      md5: 2659d0dff2b508d72c19b3f5a9ec47cf
+      size: 424
+    - path: src/train.py
+      hash: md5
+      md5: 80b03babb0563bd152402e128c1c6ceb
+      size: 2608
+    - path: src/train_forest.py
+      hash: md5
+      md5: 0202478e6087c09728b157e57073b011
+      size: 902
+    - path: uv.lock
+      hash: md5
+      md5: c753a365693dcf6a779ae8ddae158eed
+      size: 251467
+    params:
+      params.yaml:
+        train:
+          n_estimators: 100
+          max_depth: 12
+          min_samples_leaf: 5
+          random_state: 42
+          n_jobs: 1
+    outs:
+    - path: artifacts/hw-4/model.pkl
+      hash: md5
+      md5: 45568cd0619faf739f6b8ced3e25105c
+      size: 6183052
+  evaluate:
+    cmd: uv run --locked python -m src.evaluate
+    deps:
+    - path: artifacts/hw-4/model.pkl
+      hash: md5
+      md5: 45568cd0619faf739f6b8ced3e25105c
+      size: 6183052
+    - path: data/split/test.csv
+      hash: md5
+      md5: 96f24a8d5953708a9a008057df252f91
+      size: 715280
+    - path: src/evaluate.py
+      hash: md5
+      md5: 839693be524b1b22e7e49ea34882f463
+      size: 1412
+    - path: src/pipeline_config.py
+      hash: md5
+      md5: 2659d0dff2b508d72c19b3f5a9ec47cf
+      size: 424
+    - path: uv.lock
+      hash: md5
+      md5: c753a365693dcf6a779ae8ddae158eed
+      size: 251467
+    params:
+      params.yaml:
+        evaluate:
+          threshold: 0.5
+    outs:
+    - path: artifacts/hw-4/metrics.json
+      hash: md5
+      md5: 0b74fe7cdf43130311a02f8b577cb139
+      size: 176

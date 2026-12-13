@@ -14,3 +14,43 @@ stages:
       - uv.lock
     outs:
       - data/processed/bank.csv
+  split:
+    cmd: uv run --locked python -m src.split
+    deps:
+      - data/processed/bank.csv
+      - src/get_data.py
+      - src/prepare.py
+      - src/pipeline_config.py
+      - src/split.py
+      - uv.lock
+    params:
+      - split
+    outs:
+      - data/split/train.csv
+      - data/split/test.csv
+  train:
+    cmd: uv run --locked python -m src.train_forest
+    deps:
+      - data/split/train.csv
+      - src/get_data.py
+      - src/pipeline_config.py
+      - src/train.py
+      - src/train_forest.py
+      - uv.lock
+    params:
+      - train
+    outs:
+      - artifacts/hw-4/model.pkl
+  evaluate:
+    cmd: uv run --locked python -m src.evaluate
+    deps:
+      - artifacts/hw-4/model.pkl
+      - data/split/test.csv
+      - src/evaluate.py
+      - src/pipeline_config.py
+      - uv.lock
+    params:
+      - evaluate
+    metrics:
+      - artifacts/hw-4/metrics.json:
+          cache: true
