@@ -1,0 +1,42 @@
+project:
+  type: website
+  render:
+    - "*.qmd"
+
+lang: ru
+website:
+  title: Bank Marketing
+  favicon: assets/mark.svg
+  navbar:
+    logo: assets/mark.svg
+    left:
+      - href: index.qmd
+        text: Обзор
+      - href: setup.qmd
+        text: Запуск
+      - href: results.qmd
+        text: Эксперименты
+      - href: pipeline.qmd
+        text: Пайплайн
+    right:
+      - icon: gitlab
+        href: https://gitlab.com/LimonPanda/ml-eng-practices
+        aria-label: GitLab
+  page-footer:
+    left: "Bank Marketing · UCI"
+    right:
+      - text: GitLab
+        href: https://gitlab.com/LimonPanda/ml-eng-practices
+      - text: GitHub
+        href: https://github.com/LimonPanda/ML-Eng-Practices
+
+format:
+  html:
+    theme: cosmo
+    css: styles.css
+    page-layout: full
+    toc: false
+    code-copy: true
+    mermaid:
+      theme: neutral
+    link-external-newwindow: true

@@ -1,0 +1,54 @@
+---
+title: Пайплайн обучения
+description: Как исходный CSV превращается в модель и проверяемый набор метрик.
+---
+
+## Этапы DVC
+
+```{mermaid}
+flowchart LR
+  A["get_data<br/>Загрузка"] --> B["prepare<br/>Признаки"]
+  B --> C["split<br/>Разбиение"]
+  C -->|train.csv| D["train<br/>Обучение"]
+  C -->|test.csv| E["evaluate<br/>Оценка"]
+  classDef default fill:#eff7f5,stroke:#86b3a8,color:#073e3a,rx:8,ry:8
+  D -->|model.pkl| E
+  E --> F["metrics.json"]
+```
+
+1. **Загрузка.** Проверяем схему и число строк в `bank-full.csv`. Данные храним отдельно от Git.
+2. **Подготовка.** В `data-v1` убираем `duration` и кодируем ответ. В `data-v2` добавляем индикатор предыдущего контакта.
+3. **Разбиение.** Сохраняем пропорции классов. Для обучения берём 36 168 строк, для проверки — 9 043. Фиксируем `random_state=42`.
+4. **Обучение.** На тренировочной выборке масштабируем числа и кодируем категории методом one-hot. Сохраняем преобразования вместе со случайным лесом.
+5. **Оценка.** На отложенных строках вычисляем вероятности и пять [метрик качества](results.qmd).
+
+Связи между этапами описаны в [dvc.yaml](https://gitlab.com/LimonPanda/ml-eng-practices/-/blob/main/dvc.yaml).
+Если поменять только `evaluate.threshold` в `params.yaml`, DVC пересчитает оценку.
+Изменение глубины дерева потребует и повторного обучения.
+
+```bash
+uv run --locked dvc dag
+uv run --locked dvc status
+```
+
+## Проверки в GitLab
+
+В [GitLab CI](https://gitlab.com/LimonPanda/ml-eng-practices/-/blob/main/.gitlab-ci.yml)
+задания `lint` и `test` проверяют форматирование, подготовку данных,
+разбиение, обучение и расчёт метрик. Задача `smoke-train` ждёт успеха обеих проверок.
+
+В [контрольном запуске](https://gitlab.com/LimonPanda/ml-eng-practices/-/pipelines/3225583804)
+ошибка в признаке предыдущего контакта остановила тесты. Обучение не запускалось.
+[После исправления](https://gitlab.com/LimonPanda/ml-eng-practices/-/pipelines/3225606867)
+все три задания прошли.
+
+## Версия модели
+
+На ветке `main` задача обучения передаёт параметры, метрики и модель
+в эксперимент MLflow `bank-marketing-ci`. По тегам можно найти версию данных,
+коммит и задачу CI. [Пакет запуска](https://gitlab.com/LimonPanda/ml-eng-practices/-/packages/81455277)
+включает файл `metrics.json`.
+
+В реестре GitLab опубликован [bank-marketing-random-forest 0.1.0](https://gitlab.com/LimonPanda/ml-eng-practices/-/packages/81455290).
+Повторное обучение создаёт новый запуск, сохраняя исходную версию модели.
+[Инструкция по локальному запуску →](setup.qmd)

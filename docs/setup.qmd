@@ -1,0 +1,71 @@
+---
+title: Запуск проекта
+description: От чистого клона до первой оценки вероятности открытия вклада.
+---
+
+## 1. Подготовьте окружение
+
+Команды рассчитаны на Bash в Linux или WSL. Понадобятся [Git](https://git-scm.com/downloads),
+[uv](https://docs.astral.sh/uv/getting-started/installation/) и интернет для загрузки
+зависимостей и архива UCI. Для локального обучения достаточно публичного клона.
+Версии Python 3.12 и пакетов зафиксированы в `.python-version` и `uv.lock`.
+
+```bash
+git clone https://gitlab.com/LimonPanda/ml-eng-practices.git bank-marketing
+cd bank-marketing
+uv sync --locked
+```
+
+Все последующие команды выполняйте из корня проекта. Если репозиторий уже
+клонирован, перейдите в его каталог и начните с `uv sync --locked`.
+
+## 2. Обучите случайный лес
+
+```bash
+uv run --locked dvc repro
+uv run --locked dvc metrics show
+```
+
+DVC скачает исходный архив с UCI, подготовит данные, разделит выборку, обучит
+модель и оценит её. У команды `dvc pull` другая задача — получить готовые файлы
+из настроенного хранилища. В свежем клоне используйте `dvc repro`.
+
+| Файл | Результат |
+|:---|:---|
+| `artifacts/hw-4/model.pkl` | Преобразование признаков и обученный классификатор |
+| `artifacts/hw-4/metrics.json` | Пять метрик на 9 043 отложенных наблюдениях |
+
+При параметрах по умолчанию ожидайте Average Precision около **0,4515**
+и ROC AUC около **0,8016**. При повторном запуске DVC пропустит этапы без изменений.
+
+## 3. Проверьте прогноз
+
+Пример берёт первую строку тестовой выборки без целевой переменной.
+Загружайте через `pickle` только модель, которую обучили сами.
+
+```bash
+uv run --locked python - <<'PY'
+import pickle
+from pathlib import Path
+import pandas as pd
+
+with Path("artifacts/hw-4/model.pkl").open("rb") as file:
+    model = pickle.load(file)
+row = pd.read_csv("data/split/test.csv", nrows=1).drop(columns="y")
+print(f"Оценка вероятности вклада: {model.predict_proba(row)[0, 1]:.2%}")
+PY
+```
+
+## 4. Сравните три модели
+
+Чтобы повторить [эксперименты](results.qmd), выполните после подготовки данных:
+
+```bash
+uv run --locked python -m src.experiments
+uv run --locked mlflow ui --host 127.0.0.1 --port 5000 --workers 1 \
+  --backend-store-uri sqlite:///artifacts/mlflow/tracking.db --no-serve-artifacts
+```
+
+Откройте в браузере `http://127.0.0.1:5000`, выберите эксперимент
+**Bank Marketing HW3** и сравните три запуска с общим тегом `batch_id`.
+Остановить сервер можно сочетанием Ctrl+C.

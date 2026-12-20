@@ -31,3 +31,25 @@ smoke-train:
   artifacts:
     paths:
       - artifacts/hw-4/metrics.json
+
+publish-docs:
+  stage: check
+  before_script: []
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      changes:
+        - docs/**/*
+        - .gitlab-ci.yml
+  script:
+    - |
+      set -eu
+      tools=$(mktemp -d)
+      curl -fsSL --retry 3 https://github.com/quarto-dev/quarto-cli/releases/download/v1.11.9/quarto-1.11.9-linux-amd64.tar.gz -o "$tools/quarto.tar.gz"
+      echo "9d037baa3b38ffac7217edca1d2e53760b0fab4d5749220740a32056e03a1530  $tools/quarto.tar.gz" | sha256sum -c -
+      tar -xzf "$tools/quarto.tar.gz" --strip-components=1 -C "$tools"
+      export PATH="$tools/bin:$PATH"
+    - quarto render docs
+    - test -s docs/_site/index.html
+    - echo "$CI_PAGES_URL"
+  pages:
+    publish: docs/_site
