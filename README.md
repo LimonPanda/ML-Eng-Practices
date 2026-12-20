@@ -141,7 +141,7 @@ uv run --locked dvc metrics show
 
 ## Проверки и обучение в GitLab CI
 
-[Успешный pipeline ДЗ 5 № 3225543612](https://gitlab.com/LimonPanda/ml-eng-practices/-/pipelines/3225543612)
+[Успешный pipeline ДЗ 5 № 3225573751](https://gitlab.com/LimonPanda/ml-eng-practices/-/pipelines/3225573751)
 · [Успешные запуски main, новые сверху](https://gitlab.com/LimonPanda/ml-eng-practices/-/pipelines?ref=main&status=success)
 · [Эксперименты](https://gitlab.com/LimonPanda/ml-eng-practices/-/ml/experiments)
 · [Реестр моделей](https://gitlab.com/LimonPanda/ml-eng-practices/-/ml/models)

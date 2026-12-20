@@ -19,12 +19,17 @@
 стратификацию и отсутствие пересечения выборок, предсказания сохранённой
 модели с новой категорией и расчёт метрик по известным прогнозам.
 
-В отдельном клоне проверили, что тест обнаруживает ошибку подготовки данных.
-В коммите `2f4e1f1` условие для `previously_contacted` инвертировано.
-Тест `test_prepare_data` получил `[1, 0, 0]` вместо ожидаемых `[0, 1, 1]`
-и завершился с ошибкой. После исправления в `a63304c` все четыре теста прошли.
-Отдельно проверили ненулевой код возврата Ruff при неиспользуемом импорте
-и остановку DVC на этапе обучения при `max_depth=0`.
+### Проверка quality gate
+
+В ветке `hw5-quality-gate` намеренно заменили условие `pdays != -1` на
+`pdays == -1` в [коммите 2f4e1f1](https://gitlab.com/LimonPanda/ml-eng-practices/-/commit/2f4e1f1dd2fff971673c62e04a0061bd6664e42b).
+Для `pdays = [-1, 0, 7]` тест [test_prepare_data](../tests/test_pipeline.py)
+получил `previously_contacted = [1, 0, 0]` вместо `[0, 1, 1]`.
+
+В отдельном локальном клоне на `2f4e1f1` упал один из четырёх тестов.
+После исправления в `a63304c` прошли все четыре. Также проверили, что Ruff
+возвращает ненулевой код при неиспользуемом импорте, а DVC останавливает
+обучение при `max_depth=0`.
 
 ## Обучение и эксперимент
 
@@ -40,18 +45,25 @@ seed 42 и пороге 0,5 на 9 043 отложенных строках вс�
 | 0,451469 | 0,801615 | 0,277693 | 0,703846 | 0,172968 |
 
 В [Model experiments](https://gitlab.com/LimonPanda/ml-eng-practices/-/ml/experiments)
-эксперимент `bank-marketing-ci` получил запуск `02c702ae-73a5-48e7-a1da-5d498d9c777e`.
-[Скрипт](../src/ci_tracking.py) передаёт параметры и метрики через MLflow,
-связывает запуск с задачей тегом `gitlab.CI_JOB_ID=19163520985`, записывает
-`git_commit`, `data_version`, `data_md5` и ссылку на pipeline.
+откройте `bank-marketing-ci` → **Run 1**. ID запуска MLflow —
+`02c702ae-73a5-48e7-a1da-5d498d9c777e`. [Скрипт](../src/ci_tracking.py)
+сохранил параметры случайного леса, метрики и теги для воспроизведения запуска.
 
-![Лог smoke-train с ID запуска, публикацией версии и загрузкой артефакта CI](hw-5/run.png)
+| Тег запуска | Значение |
+| --- | --- |
+| `gitlab.CI_JOB_ID` | [19163520985](https://gitlab.com/LimonPanda/ml-eng-practices/-/jobs/19163520985) |
+| `pipeline_url` | [Pipeline № 3225543612](https://gitlab.com/LimonPanda/ml-eng-practices/-/pipelines/3225543612) |
+| `git_commit` | `1f0aa955f62c211520d58dd844ba3c1a4ad9204d` |
+| `data_version` | `data-v2` |
+| `data_md5` | `369f75e4bef60d5e68b032eb5fb47a97` |
+
+![Пять метрик Run 1 на вкладке Performance в GitLab Model experiments](hw-5/run-metrics.png)
 
 В [пакете запуска](https://gitlab.com/LimonPanda/ml-eng-practices/-/packages/81455277)
 доступны модель с преобразованиями признаков, её описание, зависимости и
 `metrics.json`. Контрольная сумма SHA-256 файла метрик совпала с артефактом CI.
 
-![Артефакты запуска MLflow в GitLab Package registry](hw-5/package-run.png)
+![Шесть артефактов Run 1, включая metrics.json, MLmodel и model.skops](hw-5/run-artifacts.png)
 
 ## Версия модели
 
@@ -59,11 +71,19 @@ seed 42 и пороге 0,5 на 9 043 отложенных строках вс�
 из трёх моделей ДЗ 3. В [Model registry](https://gitlab.com/LimonPanda/ml-eng-practices/-/ml/models)
 зарегистрирована версия `bank-marketing-random-forest` / `0.1.0`. При публикации
 скрипт передаёт описание UCI Bank Marketing, метрики и ID исходного запуска
-в теге `source_run_id`. Повторная публикация готовой версии пропускается.
+в теге `source_run_id`.
 
 Проверили [файлы версии](https://gitlab.com/LimonPanda/ml-eng-practices/-/packages/81455290)
 через GitLab Packages API. У всех пяти файлов модели совпали размеры и SHA-256
 с пакетом запуска. SHA-256 файла `model.skops` —
 `3af1ea1d9f40baa014a60e021a1f15683e22e44a96268a479b7d593be63294bf`.
 
-![GitLab Package registry с версией модели 0.1.0 и пятью файлами](hw-5/package-version.png)
+![Карточка версии 0.1.0 в GitLab Model registry с описанием данных и признаков](hw-5/model-version.png)
+
+### Повторный запуск
+
+[Pipeline № 3225573751](https://gitlab.com/LimonPanda/ml-eng-practices/-/pipelines/3225573751)
+на коммите `ff8c1c6` также прошёл. [Задача smoke-train](https://gitlab.com/LimonPanda/ml-eng-practices/-/jobs/19163704974)
+создала новый запуск MLflow `1ab4e077-e6d1-48c8-93d4-4770cf569767`.
+Файл `metrics.json` побайтно совпал с локальным. В журнале задачи видно,
+что версия `0.1.0` сохранила связь с первым запуском и повторно не публиковалась.
