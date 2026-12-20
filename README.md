@@ -3,7 +3,7 @@
 Проект курса «Инженерные практики в ML и анализе данных». Базовая модель
 прогнозирует подписку клиента на срочный вклад (`y`). Данные версионируются в DVC.
 
-[Сайт проекта](https://ml-eng-practices-d5c575.gitlab.io/) · [Инструкция по обучению](docs/setup.qmd) · [Сборка документации](#документация-проекта)
+[Сайт проекта](https://ml-eng-practices-d5c575.gitlab.io/) · [Инструкция по обучению](https://ml-eng-practices-d5c575.gitlab.io/setup.html) · [Сборка документации](#документация-проекта)
 
 ## Данные
 
@@ -109,8 +109,9 @@ uv run --locked mlflow ui --host 127.0.0.1 --port 5000 --workers 1 \
   --backend-store-uri sqlite:///artifacts/mlflow/tracking.db --no-serve-artifacts
 ```
 
-В режиме **Model training** откройте `Bank Marketing HW3`. Для сравнения
-выберите три runs с одинаковым `batch_id` и нажмите **Compare**. [Локальный интерфейс MLflow](http://127.0.0.1:5000)
+В браузере перейдите на `http://127.0.0.1:5000`. В режиме **Model training**
+откройте `Bank Marketing HW3`. Для сравнения
+выберите три runs с одинаковым `batch_id` и нажмите **Compare**.
 
 [Результаты и скриншоты ДЗ 3](reports/hw-3.md)
 
@@ -143,10 +144,16 @@ uv run --locked dvc metrics show
 
 ## Проверки и обучение в GitLab CI
 
-[Успешный pipeline ДЗ 5 № 3225573751](https://gitlab.com/LimonPanda/ml-eng-practices/-/pipelines/3225573751)
-· [Успешные запуски main, новые сверху](https://gitlab.com/LimonPanda/ml-eng-practices/-/pipelines?ref=main&status=success)
-· [Эксперименты](https://gitlab.com/LimonPanda/ml-eng-practices/-/ml/experiments)
-· [Реестр моделей](https://gitlab.com/LimonPanda/ml-eng-practices/-/ml/models)
+В [отчёте ДЗ 5](reports/hw-5.md) есть скриншоты, метрики и команды для
+воспроизведения ошибки и её исправления. Без входа в GitLab доступны
+[артефакты запуска](https://gitlab.com/LimonPanda/ml-eng-practices/-/packages/81455277)
+и [файлы модели 0.1.0](https://gitlab.com/LimonPanda/ml-eng-practices/-/packages/81455290).
+
+Для просмотра следующих страниц нужен доступ к проекту в GitLab.
+
+- [Последние успешные пайплайны main, новые сверху](https://gitlab.com/LimonPanda/ml-eng-practices/-/pipelines?ref=main&status=success)
+- [Успешный пайплайн № 3225668739](https://gitlab.com/LimonPanda/ml-eng-practices/-/pipelines/3225668739)
+- [Эксперименты](https://gitlab.com/LimonPanda/ml-eng-practices/-/ml/experiments) и [реестр моделей](https://gitlab.com/LimonPanda/ml-eng-practices/-/ml/models)
 
 В корне репозитория с Python 3.12 и uv 0.13.9 выполните те же команды,
 что и в [.gitlab-ci.yml](.gitlab-ci.yml).
@@ -202,7 +209,9 @@ quarto render docs
 Результат сборки — `docs/_site/index.html`. Для локального просмотра запустите
 `quarto preview docs` и откройте адрес из терминала. Данные UCI, Python и сервер
 MLflow для сборки сайта не требуются. [Фильтр Quarto](docs/metrics.lua)
-строит таблицу и оба графика из [метрик ДЗ 3](docs/assets/metrics.json).
+строит таблицу и оба графика из [файла метрик ДЗ 3 в формате JSON](docs/assets/metrics.json).
+На [странице экспериментов](https://ml-eng-practices-d5c575.gitlab.io/results.html)
+можно скачать значения для трёх моделей. Служебные теги запусков остаются в MLflow.
 
 При изменении `docs/` или `.gitlab-ci.yml` в `main` задача `publish-docs` собирает
 сайт и передаёт каталог `docs/_site` в GitLab Pages.

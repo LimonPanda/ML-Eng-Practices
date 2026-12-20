@@ -30,7 +30,7 @@ pagetitle: Обзор
 
 :::: {.data-grid}
 ::: {}
-В файле [bank-full.csv](https://archive.ics.uci.edu/dataset/222/bank+marketing)
+В файле `bank-full.csv` из [набора UCI Bank Marketing](https://archive.ics.uci.edu/dataset/222/bank+marketing)
 собраны результаты телефонных кампаний португальского банка. Метка `y`
 равна 1, если клиент открыл вклад, и 0 в остальных случаях.
 В версии `data-v2` у модели 16 входных признаков.

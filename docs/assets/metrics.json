@@ -1,8 +1,4 @@
 {
-  "batch_id": "7a1ad9845204479793024c0a7f829572",
-  "data_version": "data-v2",
-  "git_commit": "f484b7bdc548477256399a7cde6478bbed573a07",
-  "split_sha256": "c1c3c7f5f45b5ba6159c45650c2f59b8270c4314b3e403e8a549f9047d292055",
   "models": {
     "baseline": {
       "average_precision": 0.411132992214798,

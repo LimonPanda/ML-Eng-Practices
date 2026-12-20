@@ -41,13 +41,15 @@ h3 {font-size: 1.2rem;}
 #title-block-header, .hero, .charts {margin-bottom: 1.8rem;}
 code:not(.sourceCode, .sourceCode *) {color: #075f56; background: var(--pale);}
 div.sourceCode {border-radius: .65rem; padding: .5rem .7rem;}
+main pre > code.sourceCode > span {max-width: 100%; overflow-wrap: anywhere;}
+main code, .table td {overflow-wrap: anywhere;}
 .hero, .data-grid, .charts {display: grid; gap: 2.7rem; grid-template-columns: 1.4fr 1fr;}
 .hero {padding: 1.25rem 0 2.6rem; align-items: center; border-bottom: 1px solid var(--line);}
 .eyebrow {color: var(--pine); font-size: .77rem; font-weight: 700; letter-spacing: .15em; text-transform: uppercase;}
 .hero h1 {font-size: clamp(2.5rem, 4.6vw, 3.85rem); line-height: 1.05; letter-spacing: -.052em; margin: 0 0 1.25rem;}
 .accent {display: block; color: var(--pine);}
 .intro p {font-size: 1.1rem; max-width: 51ch;}
-.intro p:last-child {display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.45rem; margin: 1.55rem 0 0;}
+.intro p:last-child, .result-actions p {display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.45rem; margin: 1.55rem 0 0;}
 .primary-link, .secondary-link {font-size: .94rem; font-weight: bold; text-decoration: none;}
 .primary-link {background: var(--pine); color: white; border-radius: .6rem; padding: .75rem 1.18rem;}
 .primary-link:hover {background: #004f45; color: white;}
@@ -99,7 +101,13 @@ div.sourceCode {border-radius: .65rem; padding: .5rem .7rem;}
 .metrics .table {text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap;}
 .metrics th:first-child {text-align: left;}
 .metrics strong {color: var(--pine);}
-.cell-output-display svg[id^="mermaid"] {min-width: 920px;}
+@media (max-width: 1000px) {
+  .pipeline-diagram {display: none;}
+  .pipeline-steps ol {padding-left: 1.5rem;}
+  .pipeline-steps li {padding: 0 0 1rem 1rem; border-left: 2px solid var(--line);}
+  .pipeline-steps li:last-child {padding-bottom: 0;}
+  .pipeline-steps li::marker {font-weight: bold; color: var(--pine);}
+}
 @media (max-width: 850px) {
   .hero, .data-grid, .charts {grid-template-columns: minmax(0, 1fr); gap: 1.5rem;}
   .hero {padding: .5rem 0 1.5rem;}
@@ -109,5 +117,14 @@ div.sourceCode {border-radius: .65rem; padding: .5rem .7rem;}
   main.content {padding-inline: .3rem;}
   .chart, .insight {padding: 1.1rem;}
   .data-grid .table {font-size: .87rem;}
+  div.sourceCode {padding-inline: .25rem;}
+  .metrics .table, .metrics tbody, .metrics tr, .metrics tbody th {display: block; white-space: normal;}
+  .metrics thead {position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);}
+  .metrics tr {border: 1px solid var(--line); border-radius: .75rem; overflow: hidden;}
+  .metrics tr + tr {margin-top: 1rem;}
+  .metrics tbody th {background: var(--pale);}
+  .metrics td {display: flex; justify-content: space-between; gap: .5rem;}
+  .metrics td::before {content: attr(data-label); text-align: left; color: var(--muted);}
+  .metrics td:last-child {border: 0;}
   h2 {font-size: 1.45rem;}
 }

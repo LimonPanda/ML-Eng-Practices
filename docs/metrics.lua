@@ -51,11 +51,11 @@ function Div(el)
     table.insert(html, "</tr></thead><tbody>")
     for _, row in ipairs(rows) do
       table.insert(html, '<tr><th scope="row">' .. row[2] .. '</th>')
-      for _, key in ipairs(keys) do
+      for i, key in ipairs(keys) do
         local v = models[row[1]][key]
         local text = number(v)
         if v == best[key] then text = "<strong>" .. text .. "</strong>" end
-        table.insert(html, "<td>" .. text .. "</td>")
+        table.insert(html, string.format('<td data-label="%s">%s</td>', labels[i], text))
       end
       table.insert(html, "</tr>")
     end

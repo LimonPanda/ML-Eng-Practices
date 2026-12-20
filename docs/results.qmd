@@ -32,12 +32,17 @@ filters:
 
 ## Условия эксперимента
 
-В [ДЗ 3](https://gitlab.com/LimonPanda/ml-eng-practices/-/blob/main/reports/hw-3.md)
+В [эксперименте ДЗ 3](https://gitlab.com/LimonPanda/ml-eng-practices/-/blob/main/reports/hw-3.md)
 мы сравнили логистическую регрессию (`baseline`), регрессию с весами классов
 (`logreg_balanced`) и лес из 100 деревьев глубиной до 12 (`random_forest`).
 Разбиение 80/20 стратифицировано, seed равен 42. На отложенной части 1 058 положительных
 примеров из 9 043. Эту же выборку использовали для выбора модели, поэтому оценка
 может быть оптимистичной.
 
-Таблица и графики строятся из [снимка метрик MLflow](assets/metrics.json) с общими
-тегами версии данных, коммита и разбиения. [Повторить эксперимент →](setup.qmd)
+Таблица и графики построены по метрикам трёх запусков MLflow на данных `data-v2`.
+В файле для скачивания приведены все 15 значений без округления.
+
+::: {.result-actions}
+[Скачать метрики (JSON)](assets/metrics.json){.primary-link download="bank-marketing-metrics.json"}
+[Повторить эксперимент →](setup.qmd#compare){.secondary-link}
+:::

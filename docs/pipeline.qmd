@@ -5,6 +5,7 @@ description: Как исходный CSV превращается в модел�
 
 ## Этапы DVC
 
+::: {.pipeline-diagram}
 ```{mermaid}
 flowchart LR
   A["get_data<br/>Загрузка"] --> B["prepare<br/>Признаки"]
@@ -15,14 +16,17 @@ flowchart LR
   D -->|model.pkl| E
   E --> F["metrics.json"]
 ```
+:::
 
-1. **Загрузка.** Проверяем схему и число строк в `bank-full.csv`. Данные храним отдельно от Git.
-2. **Подготовка.** В `data-v1` убираем `duration` и кодируем ответ. В `data-v2` добавляем индикатор предыдущего контакта.
-3. **Разбиение.** Сохраняем пропорции классов. Для обучения берём 36 168 строк, для проверки — 9 043. Фиксируем `random_state=42`.
-4. **Обучение.** На тренировочной выборке масштабируем числа и кодируем категории методом one-hot. Сохраняем преобразования вместе со случайным лесом.
-5. **Оценка.** На отложенных строках вычисляем вероятности и пять [метрик качества](results.qmd).
+::: {.pipeline-steps}
+1. **Загрузка** (`get_data`). Проверяем схему и число строк в `bank-full.csv`. Данные храним отдельно от Git.
+2. **Подготовка** (`prepare`). В `data-v1` убираем `duration` и кодируем ответ. В `data-v2` добавляем индикатор предыдущего контакта.
+3. **Разбиение** (`split`). Сохраняем пропорции классов. Для обучения берём 36 168 строк, для проверки — 9 043. Фиксируем `random_state=42`.
+4. **Обучение** (`train`). На строках из `train.csv` масштабируем числа и кодируем категории методом one-hot. Сохраняем преобразования вместе со случайным лесом в `model.pkl`.
+5. **Оценка** (`evaluate`). Применяем модель к `test.csv` и записываем пять [метрик качества](results.qmd) в `metrics.json`.
+:::
 
-Связи между этапами описаны в [dvc.yaml](https://gitlab.com/LimonPanda/ml-eng-practices/-/blob/main/dvc.yaml).
+Связи между этапами описаны в [конфигурации DVC в GitLab](https://gitlab.com/LimonPanda/ml-eng-practices/-/blob/main/dvc.yaml).
 Если поменять только `evaluate.threshold` в `params.yaml`, DVC пересчитает оценку.
 Изменение глубины дерева потребует и повторного обучения.
 
@@ -33,22 +37,22 @@ uv run --locked dvc status
 
 ## Проверки в GitLab
 
-В [GitLab CI](https://gitlab.com/LimonPanda/ml-eng-practices/-/blob/main/.gitlab-ci.yml)
+В [конфигурации GitLab CI](https://gitlab.com/LimonPanda/ml-eng-practices/-/blob/main/.gitlab-ci.yml)
 задания `lint` и `test` проверяют форматирование, подготовку данных,
 разбиение, обучение и расчёт метрик. Задача `smoke-train` ждёт успеха обеих проверок.
 
-В [контрольном запуске](https://gitlab.com/LimonPanda/ml-eng-practices/-/pipelines/3225583804)
-ошибка в признаке предыдущего контакта остановила тесты. Обучение не запускалось.
-[После исправления](https://gitlab.com/LimonPanda/ml-eng-practices/-/pipelines/3225606867)
-все три задания прошли.
+В контрольном запуске ошибка в признаке предыдущего контакта остановила тесты.
+GitLab пропустил обучение. После исправления все три задания прошли.
+В [отчёте ДЗ 5 в GitLab](https://gitlab.com/LimonPanda/ml-eng-practices/-/blob/main/reports/hw-5.md)
+есть результаты обоих запусков, скриншоты и команды для проверки.
 
 ## Версия модели
 
 На ветке `main` задача обучения передаёт параметры, метрики и модель
 в эксперимент MLflow `bank-marketing-ci`. По тегам можно найти версию данных,
-коммит и задачу CI. [Пакет запуска](https://gitlab.com/LimonPanda/ml-eng-practices/-/packages/81455277)
+коммит и задачу CI. [Пакет эксперимента в GitLab](https://gitlab.com/LimonPanda/ml-eng-practices/-/packages/81455277)
 включает файл `metrics.json`.
 
-В реестре GitLab опубликован [bank-marketing-random-forest 0.1.0](https://gitlab.com/LimonPanda/ml-eng-practices/-/packages/81455290).
+В GitLab доступны [файлы модели bank-marketing-random-forest 0.1.0](https://gitlab.com/LimonPanda/ml-eng-practices/-/packages/81455290).
 Повторное обучение создаёт новый запуск, сохраняя исходную версию модели.
 [Инструкция по локальному запуску →](setup.qmd)
