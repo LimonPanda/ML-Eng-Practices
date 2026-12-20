@@ -3,6 +3,8 @@
 Проект курса «Инженерные практики в ML и анализе данных». Базовая модель
 прогнозирует подписку клиента на срочный вклад (`y`). Данные версионируются в DVC.
 
+[Сайт проекта](https://ml-eng-practices-d5c575.gitlab.io/) · [Инструкция по обучению](docs/setup.qmd) · [Сборка документации](#документация-проекта)
+
 ## Данные
 
 Используется `bank-full.csv` из [UCI Bank Marketing](https://archive.ics.uci.edu/dataset/222/bank+marketing),
@@ -182,3 +184,27 @@ uv run --locked python -m src.ci_tracking
 При следующих запусках готовая версия сохраняется.
 
 [Отчёт по ДЗ 5](reports/hw-5.md)
+
+## Документация проекта
+
+[Сайт Bank Marketing](https://ml-eng-practices-d5c575.gitlab.io/) объединяет
+описание данных, инструкцию по запуску, сравнение трёх моделей и схему пайплайна.
+
+[![Главная страница Bank Marketing](reports/hw-6/home.png)](https://ml-eng-practices-d5c575.gitlab.io/)
+
+Установите [Quarto CLI 1.11.9](https://github.com/quarto-dev/quarto-cli/releases/tag/v1.11.9)
+для вашей ОС. Из корня репозитория выполните одну команду.
+
+```sh
+quarto render docs
+```
+
+Результат сборки — `docs/_site/index.html`. Для локального просмотра запустите
+`quarto preview docs` и откройте адрес из терминала. Данные UCI, Python и сервер
+MLflow для сборки сайта не требуются. [Фильтр Quarto](docs/metrics.lua)
+строит таблицу и оба графика из [метрик ДЗ 3](docs/assets/metrics.json).
+
+При изменении `docs/` или `.gitlab-ci.yml` в `main` задача `publish-docs` собирает
+сайт и передаёт каталог `docs/_site` в GitLab Pages.
+
+[Отчёт по ДЗ 6](reports/hw-6.md)
