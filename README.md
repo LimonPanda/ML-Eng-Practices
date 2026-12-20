@@ -141,7 +141,8 @@ uv run --locked dvc metrics show
 
 ## Проверки и обучение в GitLab CI
 
-[Успешные запуски main, новые сверху](https://gitlab.com/LimonPanda/ml-eng-practices/-/pipelines?ref=main&status=success)
+[Успешный pipeline ДЗ 5 № 3225543612](https://gitlab.com/LimonPanda/ml-eng-practices/-/pipelines/3225543612)
+· [Успешные запуски main, новые сверху](https://gitlab.com/LimonPanda/ml-eng-practices/-/pipelines?ref=main&status=success)
 · [Эксперименты](https://gitlab.com/LimonPanda/ml-eng-practices/-/ml/experiments)
 · [Реестр моделей](https://gitlab.com/LimonPanda/ml-eng-practices/-/ml/models)
 
@@ -157,7 +158,8 @@ uv run --locked dvc repro
 uv run --locked python -m src.ci_tracking
 ```
 
-Задачи `lint` и `test` выполняются параллельно. После успеха обеих проверок
+Задачи `lint` и `test` независимы. На нашем Runner они выполняются по очереди.
+После успеха обеих проверок
 `smoke-train` воспроизводит пайплайн ДЗ 4 и сохраняет
 `artifacts/hw-4/metrics.json` как артефакт CI. При первом запуске нужен доступ
 к UCI. Для тестов достаточно синтетических данных.
