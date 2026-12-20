@@ -1,0 +1,33 @@
+stages: [check, train]
+
+default:
+  image: python:3.12-bookworm
+  before_script:
+    - python -m pip install --disable-pip-version-check uv==0.13.9
+    - uv sync --locked
+
+variables:
+  DVC_NO_ANALYTICS: "1"
+  MLFLOW_DISABLE_TELEMETRY: "1"
+
+lint:
+  stage: check
+  script:
+    - uv run --locked ruff check .
+    - uv run --locked ruff format --check .
+
+test:
+  stage: check
+  script:
+    - uv run --locked python -m pytest -q
+
+smoke-train:
+  stage: train
+  needs: [lint, test]
+  resource_group: bank-marketing-model
+  script:
+    - uv run --locked dvc repro
+    - uv run --locked python -m src.ci_tracking
+  artifacts:
+    paths:
+      - artifacts/hw-4/metrics.json

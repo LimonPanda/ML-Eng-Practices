@@ -67,41 +67,45 @@ def get_git_tags() -> dict[str, str]:
     return {"git_commit": commit, "git_dirty": str(bool(status)).lower()}
 
 
-def configure_tracking() -> str:
+def configure_tracking(experiment_name: str = EXPERIMENT_NAME) -> str:
     TRACKING_DIR.mkdir(parents=True, exist_ok=True)
     mlflow.set_tracking_uri(f"sqlite:///{(TRACKING_DIR / 'tracking.db').as_posix()}")
     client = MlflowClient()
-    experiment = client.get_experiment_by_name(EXPERIMENT_NAME)
+    experiment = client.get_experiment_by_name(experiment_name)
     if experiment is not None:
         return experiment.experiment_id
     try:
-        return client.create_experiment(EXPERIMENT_NAME, (TRACKING_DIR / "runs").as_uri())
+        return client.create_experiment(experiment_name, (TRACKING_DIR / "runs").as_uri())
     except MlflowException as error:
         if error.error_code != "RESOURCE_ALREADY_EXISTS":
             raise
         # A concurrent invocation may have created the experiment after the lookup.
-        experiment = client.get_experiment_by_name(EXPERIMENT_NAME)
+        experiment = client.get_experiment_by_name(experiment_name)
         if experiment is None:
             raise
         return experiment.experiment_id
 
 
-def log_model(pipeline: Pipeline, features: pd.DataFrame) -> None:
+def save_model(pipeline: Pipeline, features: pd.DataFrame, model_path: Path) -> None:
     sample = features.head()
     signature = infer_signature(sample, pipeline.predict(sample))
     # The forest is fitted locally above; allow only its scikit-learn tree representation.
     trusted_types = (
         ["sklearn.tree._tree.Tree"] if isinstance(pipeline[-1], RandomForestClassifier) else None
     )
+    mlflow.sklearn.save_model(
+        pipeline,
+        str(model_path),
+        signature=signature,
+        serialization_format="skops",
+        skops_trusted_types=trusted_types,
+    )
+
+
+def log_model(pipeline: Pipeline, features: pd.DataFrame) -> None:
     with TemporaryDirectory() as output:
         model_path = Path(output) / "model"
-        mlflow.sklearn.save_model(
-            pipeline,
-            str(model_path),
-            signature=signature,
-            serialization_format="skops",
-            skops_trusted_types=trusted_types,
-        )
+        save_model(pipeline, features, model_path)
         mlflow.log_artifacts(str(model_path), artifact_path="model")
 
 

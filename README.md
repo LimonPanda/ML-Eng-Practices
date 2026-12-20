@@ -138,3 +138,45 @@ uv run --locked dvc metrics show
 и повторите запуск.
 
 [Отчёт по ДЗ 4](reports/hw-4.md)
+
+## Проверки и обучение в GitLab CI
+
+[Успешные запуски main, новые сверху](https://gitlab.com/LimonPanda/ml-eng-practices/-/pipelines?ref=main&status=success)
+· [Эксперименты](https://gitlab.com/LimonPanda/ml-eng-practices/-/ml/experiments)
+· [Реестр моделей](https://gitlab.com/LimonPanda/ml-eng-practices/-/ml/models)
+
+В корне репозитория с Python 3.12 и uv 0.13.9 выполните те же команды,
+что и в [.gitlab-ci.yml](.gitlab-ci.yml).
+
+```sh
+uv sync --locked
+uv run --locked ruff check .
+uv run --locked ruff format --check .
+uv run --locked python -m pytest -q
+uv run --locked dvc repro
+uv run --locked python -m src.ci_tracking
+```
+
+Задачи `lint` и `test` выполняются параллельно. После успеха обеих проверок
+`smoke-train` воспроизводит пайплайн ДЗ 4 и сохраняет
+`artifacts/hw-4/metrics.json` как артефакт CI. При первом запуске нужен доступ
+к UCI. Для тестов достаточно синтетических данных.
+
+Локально и в тестовых ветках результаты попадают в эксперимент
+`bank-marketing-ci` в локальном MLflow. Интерфейс запускается командой из
+раздела ДЗ 3. В GitLab на основной ветке для публикации нужны две переменные
+проекта в Settings → CI/CD → Variables. Обе защищены, основная ветка тоже.
+
+| Переменная | Значение |
+| --- | --- |
+| `MLFLOW_TRACKING_URI` | `https://gitlab.com/api/v4/projects/90547339/ml/mlflow` для этого проекта. Для своего проекта подставьте его ID. |
+| `MLFLOW_TRACKING_TOKEN` | Токен с правом `api` и ролью от Developer, видимость Masked and hidden. |
+
+В GitLab каждый запуск на `main` получает теги `gitlab.CI_JOB_ID`, `pipeline_url`,
+`data_version`, `data_md5` и `git_commit`. После записи эксперимента
+`smoke-train` публикует выбранный в ДЗ 3 случайный лес в Model registry.
+Версия `bank-marketing-random-forest` / `0.1.0` хранит модель, метрики,
+описание данных и идентификатор исходного запуска `source_run_id`.
+При следующих запусках готовая версия сохраняется.
+
+[Отчёт по ДЗ 5](reports/hw-5.md)
