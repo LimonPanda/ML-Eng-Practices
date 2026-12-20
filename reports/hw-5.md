@@ -21,15 +21,22 @@
 
 ### Проверка quality gate
 
-В ветке `hw5-quality-gate` намеренно заменили условие `pdays != -1` на
-`pdays == -1` в [коммите 2f4e1f1](https://gitlab.com/LimonPanda/ml-eng-practices/-/commit/2f4e1f1dd2fff971673c62e04a0061bd6664e42b).
+В ветке `hw5-quality-gate` проверили, блокирует ли ошибка подготовки данных
+запуск обучения. В обоих запусках использовали один и тот же набор тестов.
+
+| Запуск GitLab CI | Коммит | `lint` | `test` | `smoke-train` |
+| --- | --- | --- | --- | --- |
+| [№ 3225583804](https://gitlab.com/LimonPanda/ml-eng-practices/-/pipelines/3225583804) с ошибкой | [2f4e1f1](https://gitlab.com/LimonPanda/ml-eng-practices/-/commit/2f4e1f1dd2fff971673c62e04a0061bd6664e42b) | Passed | [Failed](https://gitlab.com/LimonPanda/ml-eng-practices/-/jobs/19163771715) | Skipped |
+| [№ 3225606867](https://gitlab.com/LimonPanda/ml-eng-practices/-/pipelines/3225606867) после исправления | [a63304c](https://gitlab.com/LimonPanda/ml-eng-practices/-/commit/a63304cce52f8171ed6dd58a3a7e5b3093533dee) | Passed | [Passed](https://gitlab.com/LimonPanda/ml-eng-practices/-/jobs/19163918225) | [Passed](https://gitlab.com/LimonPanda/ml-eng-practices/-/jobs/19163918226) |
+
+В первом запуске намеренно заменили условие `pdays != -1` на `pdays == -1`.
 Для `pdays = [-1, 0, 7]` тест [test_prepare_data](../tests/test_pipeline.py)
 получил `previously_contacted = [1, 0, 0]` вместо `[0, 1, 1]`.
+Из-за падения теста GitLab пропустил обучение. После восстановления условия
+`pdays != -1` прошли все четыре теста, и обучение завершилось успешно.
 
-В отдельном локальном клоне на `2f4e1f1` упал один из четырёх тестов.
-После исправления в `a63304c` прошли все четыре. Также проверили, что Ruff
-возвращает ненулевой код при неиспользуемом импорте, а DVC останавливает
-обучение при `max_depth=0`.
+Локально также проверили, что Ruff возвращает ненулевой код при неиспользуемом
+импорте, а DVC останавливает обучение при `max_depth=0`.
 
 ## Обучение и эксперимент
 
